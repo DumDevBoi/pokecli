@@ -49,6 +49,9 @@ func startRepl () {
 		commandType, exists := getCommands()[command]
 		if exists {
 			err := commandType.callback()
+			if err != nil {
+				fmt.Println(err)
+			}
 			continue
 		} else {
 			fmt.Print("Unknown cmd")

@@ -5,7 +5,15 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/DumDevBoi/pokecli/internal/pokeapi"
 )
+
+type config struct {
+	pokeapiClient    pokeapi.Client
+	nextLocationsURL *string
+	prevLocationsURL *string
+}
 
 func cleanInput(text string) []string {
 	lower_text := strings.ToLower(text)
@@ -15,7 +23,7 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 // for help 
@@ -26,6 +34,16 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Get the next page of locations",
+			callback:    commandMapf,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Get the previous page of locations",
+			callback:    commandMapb,
+		},
 		"exit": {
 			name:        "exit",
 			description: "Exit the Pokedex",
@@ -35,7 +53,7 @@ func getCommands() map[string]cliCommand {
 }
 
 
-func startRepl () {
+func startRepl (cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -48,7 +66,7 @@ func startRepl () {
 		
 		commandType, exists := getCommands()[command]
 		if exists {
-			err := commandType.callback()
+			err := commandType.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
 			}
